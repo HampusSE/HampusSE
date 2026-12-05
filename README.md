@@ -1,16 +1,17 @@
-## Hi there 👋
+![Hampus — building things for fun](assets/terminal.gif)
 
-<!--
-**HampusSE/HampusSE** is a ✨ _special_ ✨ repository because its `README.md` (this file) appears on your GitHub profile.
+I'm Hampus. I like programming, games, and making things I can actually use.
 
-Here are some ideas to get you started:
+Currently turning my side projects into public releases and learning as I go.
 
-- 🔭 I’m currently working on ...
-- 🌱 I’m currently learning ...
-- 👯 I’m looking to collaborate on ...
-- 🤔 I’m looking for help with ...
-- 💬 Ask me about ...
-- 📫 How to reach me: ...
-- 😄 Pronouns: ...
-- ⚡ Fun fact: ...
--->
+### First release
+
+**[Scout for Esplay](https://github.com/HampusSE/esplay-scout)**
+
+A Chrome/Brave extension that puts CS2 scouting reports inside Esplay match lobbies.
+
+[Try the extension ↗](https://chromewebstore.google.com/detail/okngemnndlpkadnfofopdlakniilfoef) · [See the code ↗](https://github.com/HampusSE/esplay-scout)
+
+---
+
+`next up: another idea worth finishing.`
