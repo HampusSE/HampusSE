@@ -1,6 +1,6 @@
 ![Hampus — building things for fun](assets/terminal.gif)
 
-I'm Hampus. I like programming, games, and making things I can actually use.
+I'm Hampus.
 
 Currently turning my side projects into public releases and learning as I go.
 
@@ -13,5 +13,3 @@ A Chrome/Brave extension that puts CS2 scouting reports inside Esplay match lobb
 [Try the extension ↗](https://chromewebstore.google.com/detail/okngemnndlpkadnfofopdlakniilfoef) · [See the code ↗](https://github.com/HampusSE/esplay-scout)
 
 ---
-
-`next up: another idea worth finishing.`
