@@ -1,15 +1,1 @@
-![Hampus — building things for fun](assets/terminal.gif)
-
-I'm Hampus.
-
-Currently turning my side projects into public releases and learning as I go.
-
-### First release
-
-**[Scout for Esplay](https://github.com/HampusSE/esplay-scout)**
-
-A Chrome/Brave extension that puts CS2 scouting reports inside Esplay match lobbies.
-
-[Try the extension ↗](https://chromewebstore.google.com/detail/okngemnndlpkadnfofopdlakniilfoef) · [See the code ↗](https://github.com/HampusSE/esplay-scout)
-
----
+[![HampusSE, building things for fun. Browse Scout for Esplay and HampusSE Client.](assets/hampus.gif)](https://github.com/HampusSE?tab=repositories)
