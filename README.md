@@ -1,1 +1,1 @@
-[![Hej, jag heter Hampus. Jag är 19 år och gillar datorer och programmering. Visa mina projekt.](assets/hej.gif)](https://github.com/HampusSE?tab=repositories)
+[![Hampus Seeberg. Utvalda projekt inom spel och webbutveckling. HampusSE Client för Gota.io och Scout för Esplay.](assets/seeberg.gif)](https://github.com/HampusSE?tab=repositories)
