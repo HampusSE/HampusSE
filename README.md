@@ -1,1 +1,1 @@
-[![HampusSE, building things for fun. Browse Scout for Esplay and HampusSE Client.](assets/hampus.gif)](https://github.com/HampusSE?tab=repositories)
+[![Hej, jag heter Hampus. Jag är 19 år och gillar datorer och programmering. Visa mina projekt.](assets/hej.gif)](https://github.com/HampusSE?tab=repositories)
