@@ -1,8 +1,8 @@
 <a href="https://github.com/HampusSE?tab=repositories">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/HampusSE/HampusSE/main/assets/profile-dark.gif">
-    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/HampusSE/HampusSE/main/assets/profile-light.gif">
-    <img src="assets/profile-dark.gif" width="100%" alt="Hampus Seeberg. Utvalda projekt – HampusSE Client för Gota.io, Scout för Esplay och Overtime för Esplay.">
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/HampusSE/HampusSE/main/assets/profile-dark.gif?v=33b561f">
+    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/HampusSE/HampusSE/main/assets/profile-light.gif?v=33b561f">
+    <img src="assets/profile-dark.gif?v=33b561f" width="100%" alt="Hampus Seeberg. Utvalda projekt – HampusSE Client för Gota.io, Scout för Esplay och Overtime för Esplay.">
   </picture>
 </a>
 
