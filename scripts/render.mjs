@@ -1,4 +1,4 @@
-import {existsSync,readFileSync,writeFileSync,mkdirSync,renameSync,rmSync,mkdtempSync} from 'node:fs';
+import {existsSync,readFileSync,readdirSync,writeFileSync,mkdirSync,renameSync,rmSync,mkdtempSync} from 'node:fs';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {join,resolve} from 'node:path';
 import {createHash} from 'node:crypto';
@@ -99,11 +99,20 @@ function identity(p){
 const raw='https://raw.githubusercontent.com/HampusSE/HampusSE/main/';
 const source=(query,file)=>'<source media="'+query+'" srcset="'+raw+file+'">';
 const themeSource=(theme,file)=>source('(prefers-color-scheme: '+theme+')',file);
-// Version each data asset separately so an update also invalidates its cached URL.
+// The raw-content CDN can reuse an older image across different query strings.
+// Put the content digest in the filename so each README gets the matching cards.
+function outputFile(file,value){
+ if(!file.endsWith('.svg'))return file;
+ const hash=createHash('sha256').update(value).digest('hex').slice(0,12);
+ return file.slice(0,-4)+'-'+hash+'.svg';
+}
+export function outputFiles(entries){
+ return Object.fromEntries(Object.entries(entries).map(([file,value])=>[outputFile(file,value),value]));
+}
 function picture(entries,stem,width,text){
  const versioned=theme=>{
    const file='assets/overview/'+stem+'-'+theme+'.svg';
-   return file+'?v='+createHash('sha256').update(entries[file]).digest('hex').slice(0,12);
+   return outputFile(file,entries[file]);
  };
  const dark=versioned('dark'),light=versioned('light');
  return '<picture>'+themeSource('dark',dark)+themeSource('light',light)+'<img width="'+width+'%" src="./'+light+'" alt="'+esc(text)+'"></picture>';
@@ -149,13 +158,18 @@ export function generate(data,original=readFileSync(join(path,'README.md'),'utf8
 export function publishFiles(entries,dir=path){
  const dest=join(dir,'assets/overview');
  mkdirSync(dest,{recursive:true});
+ const outputs=outputFiles(entries);
+ const stale=readdirSync(dest,{withFileTypes:true}).filter(item=>item.isFile()&&
+   /^(weeks|project-[1-4])-(light|dark)-[a-f0-9]{12}\.svg$/.test(item.name)&&
+   !Object.hasOwn(outputs,'assets/overview/'+item.name));
  const tmp=mkdtempSync(join(dir,'.draft-'));
  try{
    mkdirSync(join(tmp,'assets/overview'),{recursive:true});
-   const changes=Object.entries(entries).filter(([name,s])=>!existsSync(join(dir,name))||readFileSync(join(dir,name),'utf8')!==s);
+   const changes=Object.entries(outputs).filter(([name,s])=>!existsSync(join(dir,name))||readFileSync(join(dir,name),'utf8')!==s);
    for(const [name,text] of changes)writeFileSync(join(tmp,name),text);
    for(const [name] of changes)renameSync(join(tmp,name),join(dir,name));
-   return changes.length;
+   for(const item of stale)rmSync(join(dest,item.name));
+   return changes.length+stale.length;
  }finally{rmSync(tmp,{recursive:true,force:true})}
 }
 if(process.argv[1]&&pathToFileURL(resolve(process.argv[1])).href===import.meta.url){

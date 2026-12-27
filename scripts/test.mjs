@@ -1,11 +1,11 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync,existsSync,mkdtempSync,readdirSync,rmSync} from 'node:fs';
+import {readFileSync,writeFileSync,existsSync,mkdtempSync,readdirSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {createHash} from 'node:crypto';
 import {collect,parsePublicCalendar,parseGraph,pickPublic,discover,brands,summarize} from './data.mjs';
-import {generate,publishFiles} from './render.mjs';
+import {generate,outputFiles,publishFiles} from './render.mjs';
 
 function example(length=365) {
  const days=Array.from({length},(_,i)=>({date:new Date(Date.UTC(2024,0,i+1)).toISOString().slice(0,10),count:0}));
@@ -115,7 +115,24 @@ test('Replaying the job leaves zero changes or temporary files',()=>{
    const a=generate(example());assert.equal(publishFiles(a,dir),11);
    assert.equal(publishFiles(generate(example(),a['README.md']),dir),0);
    assert.equal(readdirSync(dir).length,2);
-   for(const [k,v] of Object.entries(a))assert.equal(readFileSync(join(dir,k),'utf8'),v);
+   for(const [k,v] of Object.entries(outputFiles(a)))assert.equal(readFileSync(join(dir,k),'utf8'),v);
+ }finally{rmSync(dir,{recursive:true,force:true})}
+});
+test('Rotating filenames removes only obsolete generated files and preserves unrelated artwork',()=>{
+ const dir=mkdtempSync(join(tmpdir(),'overview-'));
+ try{
+   const data=example(),first=generate(data);
+   publishFiles(first,dir);
+   const custom=join(dir,prefix,'weeks-dark-custom.svg');
+   writeFileSync(custom,'custom');
+   data.total=1;data.days.at(-1).count=1;data.projects[1].version='v3';
+   const next=generate(data,first['README.md']);
+   assert.equal(publishFiles(next,dir),9);
+   assert.equal(readFileSync(custom,'utf8'),'custom');
+   const actual=readdirSync(join(dir,prefix)).filter(p=>p!=='weeks-dark-custom.svg');
+   assert.equal(actual.length,10);
+   for(const file of actual)assert(next['README.md'].includes(prefix+file));
+   assert.equal(publishFiles(next,dir),0);
  }finally{rmSync(dir,{recursive:true,force:true})}
 });
 test('Both GitHub themes use URLs for the exact generated content, even when only the bar positions change',()=>{
@@ -128,10 +145,10 @@ test('Both GitHub themes use URLs for the exact generated content, even when onl
  const after=generate(values,before['README.md']);
  const md=after['README.md'];
  assert.notEqual(before['README.md'],md);
- assert.equal(md.replaceAll(/\?v=[a-f0-9]{12}/g,''),before['README.md'].replaceAll(/\?v=[a-f0-9]{12}/g,''));
+ assert.equal(md.replaceAll(/-[a-f0-9]{12}\.svg/g,''),before['README.md'].replaceAll(/-[a-f0-9]{12}\.svg/g,''));
  for(const [name,svg] of Object.entries(after)){
    if(!name.endsWith('.svg'))continue;
-   const url='https://raw.githubusercontent.com/HampusSE/HampusSE/main/'+name+'?v='+createHash('sha256').update(svg).digest('hex').slice(0,12);
+   const url='https://raw.githubusercontent.com/HampusSE/HampusSE/main/'+name.slice(0,-4)+'-'+createHash('sha256').update(svg).digest('hex').slice(0,12)+'.svg';
    assert(md.includes('srcset="'+url+'"'));
    assert.equal(before['README.md'].includes(url),!name.includes('/weeks-'));
  }
@@ -157,7 +174,10 @@ test('One full-width link per project with desktop and mobile layouts',()=>{
  assert.equal(md.match(/<\/picture><\/a>/g)?.length,5);
  assert.doesNotMatch(md,/<picture>\s|>\s+<img|\s+<\/picture>/);
  assert.equal(new Set([1,2,3,4].map(p=>files[prefix+'project-'+p+'-dark.svg'].match(/max-width:\d+px/)[0])).size,1);
- for(const [,p] of md.matchAll(/(?:srcset|src)="\.\/([^"]+)"/g))assert(existsSync(new URL('../'+p,import.meta.url)),p);
+ const published=outputFiles(files);
+ for(const [,p] of md.matchAll(/(?:srcset|src)="(?:\.\/|https:\/\/raw\.githubusercontent\.com\/HampusSE\/HampusSE\/main\/)([^"]+)"/g)){
+   assert(p.endsWith('.svg')?Object.hasOwn(published,p):existsSync(new URL('../'+p,import.meta.url)),p);
+ }
 });
 test('Current titles and descriptions fit without truncation. Peaks and zero weeks stay distinct',()=>{
  const d=example();
@@ -190,7 +210,7 @@ test('Original GIF option persists across refreshes and retains all four rows',(
  const md=generate(example(),'<!-- original-gif -->\n<!-- portfolio:start -->\n<!-- portfolio:end -->')['README.md'];
  for(const v of ['dark','light'])assert(md.includes('assets/profile-'+v+'.gif'));
  assert.doesNotMatch(md,/portrait-|weeks-/);
- assert.deepEqual([...md.matchAll(/<img width="100%" src="\.\/assets\/overview\/project-(\d)-light\.svg/g)].map(m=>m[1]),['1','2','3','4']);
+ assert.deepEqual([...md.matchAll(/<img width="100%" src="\.\/assets\/overview\/project-(\d)-light-[a-f0-9]{12}\.svg/g)].map(m=>m[1]),['1','2','3','4']);
  assert.equal(generate(example(),md)['README.md'],md);
 });
 test('A new project moves Scout down without disturbing the other projects or the title',()=>{
