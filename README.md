@@ -9,11 +9,11 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/HampusSE/esplay-faceit-overhaul" title="esplay-faceit-overhaul"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/HampusSE/HampusSE/main/assets/overview/project-2-dark-12b2d9bad1f2.svg"><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/HampusSE/HampusSE/main/assets/overview/project-2-light-7b43265b013c.svg"><img width="100%" src="./assets/overview/project-2-light-7b43265b013c.svg" alt="Overtime – FACEIT Elo och statistik från de senaste 5, 10 eller 30 CS2-matcherna direkt i Esplay. · v1.1.0"></picture></a>
+  <a href="https://github.com/HampusSE/hampusse-client" title="hampusse-client"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/HampusSE/HampusSE/main/assets/overview/project-3-dark-4b19459ea3f1.svg"><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/HampusSE/HampusSE/main/assets/overview/project-3-light-2f120e96f1aa.svg"><img width="100%" src="./assets/overview/project-3-light-2f120e96f1aa.svg" alt="HampusSE Client – Flyttbar minikarta och delad radar mellan två spelfönster i Gota.io. · v0.4.0"></picture></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/HampusSE/hampusse-client" title="hampusse-client"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/HampusSE/HampusSE/main/assets/overview/project-3-dark-4b19459ea3f1.svg"><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/HampusSE/HampusSE/main/assets/overview/project-3-light-2f120e96f1aa.svg"><img width="100%" src="./assets/overview/project-3-light-2f120e96f1aa.svg" alt="HampusSE Client – Flyttbar minikarta och delad radar mellan två spelfönster i Gota.io. · v0.4.0"></picture></a>
+  <a href="https://github.com/HampusSE/esplay-faceit-overhaul" title="esplay-faceit-overhaul"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/HampusSE/HampusSE/main/assets/overview/project-2-dark-12b2d9bad1f2.svg"><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/HampusSE/HampusSE/main/assets/overview/project-2-light-7b43265b013c.svg"><img width="100%" src="./assets/overview/project-2-light-7b43265b013c.svg" alt="Overtime – FACEIT Elo och statistik från de senaste 5, 10 eller 30 CS2-matcherna direkt i Esplay. · v1.1.0"></picture></a>
 </p>
 
 <p align="center">
