@@ -9,7 +9,7 @@ import {generate,outputFiles,publishFiles} from './render.mjs';
 
 function example(length=365) {
  const days=Array.from({length},(_,i)=>({date:new Date(Date.UTC(2024,0,i+1)).toISOString().slice(0,10),count:0}));
- return {days,total:0,projects:brands.map(({id},i)=>({id,repoId:i+1,created:'2025-01-01',description:'',version:'v2.0.0',language:'TypeScript'})),more:[],found:5,excluded:1};
+ return {days,total:0,projects:brands.map(({id},i)=>({id,repoId:i+1,created:'2025-01-01',description:'',version:'v2.0.0',language:'TypeScript'})),more:[],found:4,excluded:1};
 }
 test('Use exactly 364 dates, including the latest date and leap day',()=>{
  const d=example(366);
@@ -78,7 +78,7 @@ test('One homepage repository and no public projects is valid, an incomplete res
  const v=await discover(live([self]));
  const out=generate({...example(),...v});
  assert.doesNotMatch(out['README.md'],/project-\d/);
- assert(!out[prefix+'project-1-dark.svg'].includes('href='));
+ assert(!Object.keys(out).some(k=>k.includes('project-')));
  await assert.rejects(discover(live([])));
  await assert.rejects(discover(live([self,repo(4,'changed',{topics:undefined})])));
  await assert.rejects(discover(live([self,repo(8,'published')],{draft:true,tag_name:'x'})));
@@ -94,7 +94,7 @@ test('Public text is escaped and only the managed README block changes',async()=
  assert.throws(()=>generate(value,before+before));
 });
 test('Both themes render without activity, executable code, external SVG links or invalid coordinates',()=>{
- const g=generate(example());assert.equal(Object.keys(g).length,11);
+ const g=generate(example());assert.equal(Object.keys(g).length,9);
  for(const [k,v] of Object.entries(g)){
    if(k.endsWith('.svg'))assert.doesNotMatch(v.replace(/data:image\/(?:jpeg|png);base64,[a-zA-Z0-9+/=]+/g,''),/NaN|Infinity|<script|href="https?:/);
    if(k.includes('weeks-')){assert.equal((v.match(/<g><title>/g)||[]).length,52);assert.match(v,/0 bidrag på 0 aktiva dagar/)}
@@ -112,7 +112,7 @@ test('A release refreshes one card pair and its alt text. A contribution refresh
 test('Replaying the job leaves zero changes or temporary files',()=>{
  const dir=mkdtempSync(join(tmpdir(),'overview-'));
  try{
-   const a=generate(example());assert.equal(publishFiles(a,dir),11);
+   const a=generate(example());assert.equal(publishFiles(a,dir),9);
    assert.equal(publishFiles(generate(example(),a['README.md']),dir),0);
    assert.equal(readdirSync(dir).length,2);
    for(const [k,v] of Object.entries(outputFiles(a)))assert.equal(readFileSync(join(dir,k),'utf8'),v);
@@ -130,7 +130,7 @@ test('Rotating filenames removes only obsolete generated files and preserves unr
    assert.equal(publishFiles(next,dir),9);
    assert.equal(readFileSync(custom,'utf8'),'custom');
    const actual=readdirSync(join(dir,prefix)).filter(p=>p!=='weeks-dark-custom.svg');
-   assert.equal(actual.length,10);
+   assert.equal(actual.length,8);
    for(const file of actual)assert(next['README.md'].includes(prefix+file));
    assert.equal(publishFiles(next,dir),0);
  }finally{rmSync(dir,{recursive:true,force:true})}
@@ -153,12 +153,12 @@ test('Both GitHub themes use URLs for the exact generated content, even when onl
    assert.equal(before['README.md'].includes(url),!name.includes('/weeks-'));
  }
 });
-test('The profile includes the live header, portrait and four project links with self-contained artwork',()=>{
+test('The profile includes the live header, portrait and three project links with self-contained artwork',()=>{
  const g=generate(example()),md=g['README.md'];
  const area=md.split('<!-- portfolio:start -->')[1].split('<!-- portfolio:end -->')[0].trim();
  assert.match(area,/^<p align="center">\s*<a href="https:\/\/github.com\/HampusSE\?tab=repositories"/);
  assert.match(area,/github\.com\/HampusSE\/goteborgspaketet"/);
- assert.equal(area.match(/<picture>/g)?.length,6);
+ assert.equal(area.match(/<picture>/g)?.length,5);
  for(const [name,value] of Object.entries(g)){
    if(name.endsWith('.svg')){
      assert.doesNotMatch(value,/<animate|<script|@keyframes|<set\b|\.gif\b|<foreignObject|href="https?:/i);
@@ -170,10 +170,10 @@ test('The profile includes the live header, portrait and four project links with
 test('One full-width link per project with desktop and mobile layouts',()=>{
  const files=generate(example()),md=files['README.md'];
  const widths=[...md.split('<!-- portfolio:start -->')[1].matchAll(/<img width="([0-9]+)%"/g)].map(m=>Number(m[1]));
- assert.deepEqual(widths,[48,50,100,100,100,100]);
- assert.equal(md.match(/<\/picture><\/a>/g)?.length,5);
+ assert.deepEqual(widths,[48,50,100,100,100]);
+ assert.equal(md.match(/<\/picture><\/a>/g)?.length,4);
  assert.doesNotMatch(md,/<picture>\s|>\s+<img|\s+<\/picture>/);
- assert.equal(new Set([1,2,3,4].map(p=>files[prefix+'project-'+p+'-dark.svg'].match(/max-width:\d+px/)[0])).size,1);
+ assert.equal(new Set([1,2,3].map(p=>files[prefix+'project-'+p+'-dark.svg'].match(/max-width:\d+px/)[0])).size,1);
  const published=outputFiles(files);
  for(const [,p] of md.matchAll(/(?:srcset|src)="(?:\.\/|https:\/\/raw\.githubusercontent\.com\/HampusSE\/HampusSE\/main\/)([^"]+)"/g)){
    assert(p.endsWith('.svg')?Object.hasOwn(published,p):existsSync(new URL('../'+p,import.meta.url)),p);
@@ -206,14 +206,14 @@ test('Weekly counts update without changing the GIF or its reduced-motion versio
    assert(!Object.keys(after).some(k=>k.endsWith(file)));
  }
 });
-test('Original GIF option persists across refreshes and retains all four rows',()=>{
+test('Original GIF option persists across refreshes and retains all three rows',()=>{
  const md=generate(example(),'<!-- original-gif -->\n<!-- portfolio:start -->\n<!-- portfolio:end -->')['README.md'];
  for(const v of ['dark','light'])assert(md.includes('assets/profile-'+v+'.gif'));
  assert.doesNotMatch(md,/portrait-|weeks-/);
- assert.deepEqual([...md.matchAll(/<img width="100%" src="\.\/assets\/overview\/project-(\d)-light-[a-f0-9]{12}\.svg/g)].map(m=>m[1]),['1','2','3','4']);
+ assert.deepEqual([...md.matchAll(/<img width="100%" src="\.\/assets\/overview\/project-(\d)-light-[a-f0-9]{12}\.svg/g)].map(m=>m[1]),['1','2','3']);
  assert.equal(generate(example(),md)['README.md'],md);
 });
-test('A new project moves Scout down without disturbing the other projects or the title',()=>{
+test('The Göteborg card keeps its title and uses the latest version when available',()=>{
  const d=example();
  const goth=d.projects[0];goth.version=null;goth.created='2026-12-27';goth.language='HTML';
  const svg=generate(d)[prefix+'project-1-dark.svg'];
@@ -223,7 +223,7 @@ test('A new project moves Scout down without disturbing the other projects or th
  const other=d.projects.pop();d.more.push(other);d.projects.unshift({id:'extra',repoId:107,version:null,language:null,description:'',created:'2026-12-27'});d.found++;
  const g=generate(d);
  assert.match(g['README.md'],/Fler projekt \(1\)/);
- assert.match(g['README.md'],/href="https:\/\/github.com\/HampusSE\/esplay-scout"/);
+ assert.match(g['README.md'],/href="https:\/\/github.com\/HampusSE\/avanza-mcp"/);
  assert.match(g[prefix+'project-2-dark.svg'],/Göteborgspaketet/);
 });
 test('Eight credited commits on an active day update the last bar and preserve the project order',()=>{
@@ -263,8 +263,21 @@ test('Adding, archiving, hiding or making a project private updates both links a
  assert.equal(before.projects[0].repoId,first.id);
  for(const edit of [{archived:true},{topics:['profile-hide']},{visibility:'private',private:true}]){
    const after=await discover(live([...all.slice(0,-1),{...first,...edit}]));
-   assert.equal(after.projects.length,3);assert.equal(after.excluded,2);
+   assert.equal(after.projects.length,2);assert.equal(after.excluded,2);
    assert(!JSON.stringify(generate({...example(),...after})).includes('HampusSE/'+first.name));
+ }
+});
+test('The profile keeps the selected order and never fills vacancies with unrelated repos',async()=>{
+ const ids=['goteborgspaketet','hampusse-client','avanza-mcp'];
+ const items=[self,...ids.map((id,i)=>repo(100+i,id)),repo(200,'esplay-scout'),repo(201,'esplay-faceit-overhaul'),repo(202,'new')];
+ for(const hidden of [false,true]){
+   const data=await discover(live(items.map(r=>hidden&&r.id===101?{...r,private:true,visibility:'private'}:r)),brands);
+   const expected=hidden?[ids[0],ids[2]]:ids;
+   assert.deepEqual(data.projects.map(p=>p.id),expected);
+   assert.deepEqual(data.more,[]);
+   const md=generate({...example(),...data})['README.md'];
+   assert.deepEqual([...md.matchAll(/href="https:\/\/github.com\/HampusSE\/([^"]+)"/g)].map(m=>m[1]),expected);
+   assert.doesNotMatch(md,/Fler projekt|Scout|Overtime/);
  }
 });
 test('Read the Göteborg count from the public description without leaving a stale number',()=>{
@@ -294,7 +307,7 @@ test('The scheduled token path combines GraphQL days and public REST metadata an
  const end=new Date().toISOString().slice(0,10);
  const days=Array.from({length:366},(_,i)=>({date:new Date(Date.parse(end)+(i-365)*86400000).toISOString().slice(0,10),contributionCount:i===365?8:0}));
  const response={data:{user:{contributionsCollection:{contributionCalendar:{totalContributions:8,weeks:[{contributionDays:days}]}}}}};
- const publicData=live([self,repo(42,'new')],{draft:false,prerelease:false,tag_name:'v1.0'});
+ const publicData=live([self,repo(42,'avanza-mcp'),repo(43,'new')],{draft:false,prerelease:false,tag_name:'v1.0'});
  t.mock.method(globalThis,'fetch',async (url,options)=>{
    assert.equal(new URL(url).origin,'https://api.github.com');
    assert.equal(options.headers.Authorization,'Bearer mock');

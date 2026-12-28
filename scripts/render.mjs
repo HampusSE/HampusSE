@@ -20,8 +20,17 @@ function svg(w,h,title,contents,bp){
 }
 function card(item,dark){
  const c=ink(dark),{label,caption,logo:id,stamp,language,copy,short}=item;
- const file=id&&readFileSync(new URL('icons/'+id+'.jpg',import.meta.url)).toString('base64');
+ const file=id&&id!=='avanza-mcp'&&readFileSync(new URL('icons/'+id+'.jpg',import.meta.url)).toString('base64');
  const thumbnail=(x,y,w,h)=>{
+   if(id==='avanza-mcp'){
+     // The example account from avanza-mcp/docs/portfolio.sv.svg.
+     const bar=(top,label,share)=>txt(18,top,label,15,'#f3f7fc',550)+
+       txt(274,top,share.toFixed(1).replace('.',',')+' %',17,'#79e3cc',700,'text-anchor="end"')+
+       rect(18,top+9,256,8,3,'#364b65')+rect(18,top+9,256*share/100,8,3,'#66dabc');
+     return '<g transform="translate('+x+' '+y+')">'+rect(0,0,w,h,9,'#13243a')+
+       txt(18,24,'Fjällverk B · Demokonto',14,'#b9c9dd',600)+
+       bar(57,'Bara aktier',34.7)+bar(105,'Med kassan',27.1)+'</g>';
+   }
    if(!file){
      const x0=x+w*.5,y0=y+h*.5;
      return '<g fill="none" stroke="'+c.line+'" stroke-width="1.25">'+[.44,.38,.32].map(s=>'<path transform="translate('+x0+' '+y0+') scale('+s*h+')" d="M0 -1L1 -.5v1L0 1l-1-.5v-1ZM-1-.5L0 0l1-.5M0 0v1" stroke-width=".023"/>').join('')+'</g>'+txt(x0,y0+h*.19,esc(label.slice(0,1).toUpperCase()),h*.51,c.fg,700,centered);
@@ -145,9 +154,9 @@ export function generate(data,original=readFileSync(join(path,'README.md'),'utf8
  const summary=summarize(data);
  const entries={};
  for(const theme of ['dark','light']){
-   for(let pos=0;pos<4;pos++){
+   for(let pos=0;pos<data.projects.length;pos++){
      const project=data.projects[pos];
-     const svg=project?card(identity(project),theme==='dark'):'<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"/>\n';
+     const svg=card(identity(project),theme==='dark');
      entries['assets/overview/project-'+(pos+1)+'-'+theme+'.svg']=svg;
    }
    entries['assets/overview/weeks-'+theme+'.svg']=graph(summary,theme==='dark');

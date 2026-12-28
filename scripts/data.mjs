@@ -3,9 +3,8 @@ import {setTimeout as delay} from 'node:timers/promises';
 const OWNER='HampusSE';
 export const brands=[
  {id:'goteborgspaketet',label:'Göteborgspaketet',tool:'Blender',short:'Göteborg i 3D',copy:['Göteborg i 3D, från treans spårvagn till','Feskekôrka och Palmhuset.']},
- {id:'esplay-faceit-overhaul',label:'Overtime',short:'CS2-statistik i Esplay',copy:['FACEIT Elo och statistik från de senaste','5, 10 eller 30 CS2-matcherna direkt i Esplay.']},
  {id:'hampusse-client',label:'HampusSE Client',short:'Delad radar i Gota.io',copy:['Flyttbar minikarta och delad radar mellan','två spelfönster i Gota.io.']},
- {id:'esplay-scout',label:'Scout',short:'Kartval och demos i CS2',copy:['Lagens vinstprocent per karta i Esplay och','motståndarnas vägval i början av varje CS2-runda.']}
+ {id:'avanza-mcp',label:'Avanza MCP',short:'Prova med ett demokonto',copy:['Låt din AI-assistent hämta kurser och räkna på','dina innehav. Prova med ett demokonto.']}
 ];
 const b='https://api.github.com';
 const iso=/^\d{4}-\d\d-\d\d$/;
@@ -107,7 +106,7 @@ export function pickPublic(repos) {
  return eligible.sort((p,q)=>Date.parse(q.created_at)-Date.parse(p.created_at)||q.id-p.id);
 }
 
-export async function discover(api){
+export async function discover(api,featured){
  const all=[];
  for(let page=1;page<=150;page++){
    const items=await api('/users/'+OWNER+'/repos?type=owner&sort=created&direction=desc&per_page=100&page='+page);
@@ -125,7 +124,9 @@ export async function discover(api){
     assert(Array.isArray(commits),'Invalid commit response');
     r.hasCommits=commits.length>0;
  }
- const list=pickPublic(all);
+ const eligible=pickPublic(all);
+ // Only selected public projects, in portfolio order. Never backfill hidden cards.
+ const list=featured?featured.map(({id})=>eligible.find(r=>r.name===id)).filter(Boolean):eligible;
  const projects=await Promise.all(list.slice(0,4).map(async r=>{
    const url='/repos/'+OWNER+'/'+r.name;
    const release=await api(url+'/releases/latest',404);
@@ -142,7 +143,7 @@ export async function discover(api){
  return {projects,more:list.slice(4).map(r=>({id:r.name,repoId:r.id})),found:all.length,excluded:all.length-list.length};
 }
 export async function collect(token){
- const [cal,index]=await Promise.all([calendar(token),discover((route,allow)=>request(b+route,token,null,false,allow))]);
+ const [cal,index]=await Promise.all([calendar(token),discover((route,allow)=>request(b+route,token,null,false,allow),brands)]);
  const value=validate({...cal,...index});
  assert(Math.abs(Date.now()-Date.parse(value.days.at(-1).date))<3*dayMs,'Stale calendar');
  return value;
