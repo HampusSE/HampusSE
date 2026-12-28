@@ -5,7 +5,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {createHash} from 'node:crypto';
 import {collect,parsePublicCalendar,parseGraph,pickPublic,discover,brands,summarize} from './data.mjs';
-import {generate,outputFiles,publishFiles} from './render.mjs';
+import {generate,generateBlue,outputFiles,publishFiles} from './render.mjs';
 
 function example(length=365) {
  const days=Array.from({length},(_,i)=>({date:new Date(Date.UTC(2024,0,i+1)).toISOString().slice(0,10),count:0}));
@@ -325,4 +325,54 @@ test('The scheduled token path combines GraphQL days and public REST metadata an
  delete response.errors;
  days.splice(40,1);
  await assert.rejects(collect('mock'),/Calendar gap/);
+});
+
+test('Blue profile links to the three demos and repositories in both languages',()=>{
+ const data=example();
+ data.projects[0].description='50 3D-modeller från Göteborg';
+ const files=generateBlue(data),outputs=outputFiles(files);
+ assert.equal(Object.keys(outputs).length,18);
+ for(const en of [false,true]){
+  const md=files[en?'README.en.md':'README.md'];
+  assert(md.includes(en?'[Svenska](README.md)':'[English](README.en.md)'));
+  assert(md.includes('Galleri/README.md')&&md.includes('docs/hud.gif'));
+  assert(md.includes(en?'#try-it-without-an-account':'#prova-utan-konto'));
+  assert(md.includes(en?'50 models':'50 modeller'));
+  assert.doesNotMatch(md,/Scout|Overtime|esplay|weeks-|private|\.local\b/i);
+  const pictures=[...md.matchAll(/srcset="[^"]+main\/(assets\/overview\/[^"]+)"/g)];
+  assert.equal(pictures.length,8);
+  for(const [,name] of pictures){
+   assert.ok(outputs[name],name);
+   const markup=outputs[name].replace(/;base64,[A-Za-z0-9+/=]+/g,'');
+   assert.doesNotMatch(markup,/<script|<foreignObject|href="https?:|NaN|undefined/);
+   assert(outputs[name].includes('class="small"')||name.includes('skyline'));
+  }
+  for(const theme of ['dark','light']){
+   const chart=files[prefix+'project-3-'+(en?'en':'sv')+'-'+theme+'.svg'];
+   for(const base of [86024,110024]){
+    const label=(100*29820/base).toFixed(1).replace('.',en?'.':',')+(en?'%':' %');
+    assert(chart.includes(label));
+    assert(chart.includes('stroke-dasharray="'+29820/base*100+' 100"'));
+   }
+  }
+ }
+});
+test('Refreshing Blue preserves surrounding text, ignores activity churn and removes hidden projects',()=>{
+ const dir=mkdtempSync(join(tmpdir(),'blue-test-'));
+ try{
+  for(const file of ['README.md','README.en.md'])writeFileSync(join(dir,file),'Before\n<!-- portfolio:start -->\n<!-- portfolio:end -->\nAfter\n');
+  const data=example();
+  assert.equal(publishFiles(generateBlue(data,dir),dir),18);
+  data.days.at(-1).count++;data.total++;
+  assert.equal(publishFiles(generateBlue(data,dir),dir),0);
+  data.projects.shift();data.excluded++;
+  const next=generateBlue(data,dir);
+  publishFiles(next,dir);
+  assert.equal(readdirSync(join(dir,prefix)).length,12);
+  for(const file of ['README.md','README.en.md']){
+   assert.match(next[file],/^Before\n/);assert.match(next[file],/\nAfter\n$/);
+   assert(!next[file].includes('goteborgspaketet'));
+   assert(next[file].includes('HampusSE Client'));
+  }
+ }finally{rmSync(dir,{recursive:true,force:true})}
 });

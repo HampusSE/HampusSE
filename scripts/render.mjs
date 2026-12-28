@@ -1,3 +1,4 @@
+import {blueProfile} from './blue.mjs';
 import {existsSync,readFileSync,readdirSync,writeFileSync,mkdirSync,renameSync,rmSync,mkdtempSync} from 'node:fs';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {join,resolve} from 'node:path';
@@ -164,12 +165,16 @@ export function generate(data,original=readFileSync(join(path,'README.md'),'utf8
  entries['README.md']=portfolio(data,summary,original,entries);
  return entries;
 }
+export function generateBlue(data,dir=path){
+ const templates=Object.fromEntries(['README.md','README.en.md'].map(file=>[file,readFileSync(join(dir,file),'utf8')]));
+ return blueProfile(data,templates,picture);
+}
 export function publishFiles(entries,dir=path){
  const dest=join(dir,'assets/overview');
  mkdirSync(dest,{recursive:true});
  const outputs=outputFiles(entries);
  const stale=readdirSync(dest,{withFileTypes:true}).filter(item=>item.isFile()&&
-   /^(weeks|project-[1-4])-(light|dark)-[a-f0-9]{12}\.svg$/.test(item.name)&&
+   /^(weeks|skyline|project-[1-4])-(?:(?:sv|en)-)?(light|dark)-[a-f0-9]{12}\.svg$/.test(item.name)&&
    !Object.hasOwn(outputs,'assets/overview/'+item.name));
  const tmp=mkdtempSync(join(dir,'.draft-'));
  try{
@@ -183,7 +188,7 @@ export function publishFiles(entries,dir=path){
 }
 if(process.argv[1]&&pathToFileURL(resolve(process.argv[1])).href===import.meta.url){
  const data=await collect(process.env.GITHUB_TOKEN);
- const files=generate(data),s=summarize(data);
+ const files=generateBlue(data),s=summarize(data);
  console.log('HampusSE',s.start,s.end,s.total,'contributions,',s.active,'active days,',s.peak,'in the most active week.');
  console.log('Public repositories',data.found,'excluded',data.excluded,'cards',data.projects.map(p=>p.id),'older links',data.more.length);
  if(process.argv.includes('--write'))console.log(publishFiles(files),'changed files.');

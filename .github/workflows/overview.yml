@@ -36,14 +36,14 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
           node scripts/render.mjs --write
-          git diff --stat -- README.md assets/overview/
+          git diff --stat -- README.md README.en.md assets/overview/
       - name: Commit only the changed README section and generated images
         if: github.event_name == 'push' || github.event_name == 'schedule' || inputs.apply
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -eu
-          git add -A -- README.md 'assets/overview/project-[1-4]-*.svg' 'assets/overview/weeks-*.svg'
+          git add -A -- README.md README.en.md assets/overview/
           if git diff --cached --quiet; then
             echo "No profile changes."
             exit 0
