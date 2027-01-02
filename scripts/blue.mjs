@@ -1,5 +1,5 @@
 import {readFileSync} from 'node:fs';
-import {brands,validate} from './data.mjs';
+import {brands,validateProjects} from './data.mjs';
 
 const root='https://github.com/HampusSE/';
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
@@ -71,7 +71,7 @@ function card(p,i,m,dark,en){
 }
 
 export function blueProfile(data,templates,picture){
- validate(data);
+ validateProjects(data);
  const entries={};
  for(const en of [false,true]){
   const lang=en?'en':'sv',file=en?'README.en.md':'README.md';

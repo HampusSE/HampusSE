@@ -12,8 +12,9 @@ const slug=/^[a-zA-Z0-9._-]{1,100}$/;
 const clean=v=>v.replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g,' ').replace(/\s+/g,' ').trim();
 const dayMs=86400000;
 export function validate(data) {
- const {days,total,projects,more}=data;
- assert(Array.isArray(days)&&days.length>=365&&days.length<=367,'Missing calendar days');
+ const {days,total}=data;
+ // GitHub can pad the start of the annual range back to the start of its week.
+ assert(Array.isArray(days)&&days.length>=365&&days.length<=367+6,'Unexpected calendar length: '+days?.length);
  assert(Number.isSafeInteger(total)&&total>=0);
  days.forEach(({date,count},i)=>{
    assert(iso.test(date)&&new Date(date).toISOString().slice(0,10)===date,'Invalid day');
@@ -21,6 +22,10 @@ export function validate(data) {
    assert(Number.isSafeInteger(count)&&count>=0&&count<1000000,'Invalid activity count');
  });
  assert.equal(days.reduce((n,d)=>n+d.count,0),total,'Public total does not match the daily counts');
+ return validateProjects(data);
+}
+export function validateProjects(data) {
+ const {projects,more}=data;
  assert(Array.isArray(projects)&&Array.isArray(more)&&projects.length<=4);
  const rows=projects.concat(more);
  assert.equal(rows.length+data.excluded,data.found,'Public repository count mismatch');
@@ -142,8 +147,11 @@ export async function discover(api,featured){
  }));
  return {projects,more:list.slice(4).map(r=>({id:r.name,repoId:r.id})),found:all.length,excluded:all.length-list.length};
 }
+export function collectProjects(token){
+ return discover((route,allow)=>request(b+route,token,null,false,allow),brands);
+}
 export async function collect(token){
- const [cal,index]=await Promise.all([calendar(token),discover((route,allow)=>request(b+route,token,null,false,allow),brands)]);
+ const [cal,index]=await Promise.all([calendar(token),collectProjects(token)]);
  const value=validate({...cal,...index});
  assert(Math.abs(Date.now()-Date.parse(value.days.at(-1).date))<3*dayMs,'Stale calendar');
  return value;

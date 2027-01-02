@@ -3,7 +3,7 @@ import {existsSync,readFileSync,readdirSync,writeFileSync,mkdirSync,renameSync,r
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {join,resolve} from 'node:path';
 import {createHash} from 'node:crypto';
-import {collect,brands,summarize} from './data.mjs';
+import {collectProjects,brands,summarize} from './data.mjs';
 
 const path=fileURLToPath(new URL('../',import.meta.url));
 const swedish=['jan','feb','mar','apr','maj','jun','jul','aug','sep','okt','nov','dec'];
@@ -187,9 +187,8 @@ export function publishFiles(entries,dir=path){
  }finally{rmSync(tmp,{recursive:true,force:true})}
 }
 if(process.argv[1]&&pathToFileURL(resolve(process.argv[1])).href===import.meta.url){
- const data=await collect(process.env.GITHUB_TOKEN);
- const files=generateBlue(data),s=summarize(data);
- console.log('HampusSE',s.start,s.end,s.total,'contributions,',s.active,'active days,',s.peak,'in the most active week.');
+ const data=await collectProjects(process.env.GITHUB_TOKEN);
+ const files=generateBlue(data);
  console.log('Public repositories',data.found,'excluded',data.excluded,'cards',data.projects.map(p=>p.id),'older links',data.more.length);
  if(process.argv.includes('--write'))console.log(publishFiles(files),'changed files.');
  else console.log('Preview only. Use --write to refresh generated files and the marked README section.');

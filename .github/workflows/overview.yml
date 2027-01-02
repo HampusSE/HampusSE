@@ -2,7 +2,7 @@ name: Public profile
 on:
   push:
     branches: [main]
-  # Pick up activity outside this repository without per-project hooks.
+  # Pick up changes to the featured projects without per-project hooks.
   schedule:
     - cron: '23,53 * * * *'
   workflow_dispatch:
@@ -31,7 +31,7 @@ jobs:
           persist-credentials: false
       - name: Test date boundaries and rendering
         run: node --test scripts/test.mjs
-      - name: Load the calendar and public projects
+      - name: Refresh the profile from public projects
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
@@ -48,6 +48,6 @@ jobs:
             echo "No profile changes."
             exit 0
           fi
-          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Update profile activity and releases'
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Update profile project cards'
           gh auth setup-git
           git push origin HEAD:refs/heads/main

@@ -4,7 +4,7 @@ import {readFileSync,writeFileSync,existsSync,mkdtempSync,readdirSync,rmSync} fr
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {createHash} from 'node:crypto';
-import {collect,parsePublicCalendar,parseGraph,pickPublic,discover,brands,summarize} from './data.mjs';
+import {collect,collectProjects,parsePublicCalendar,parseGraph,pickPublic,discover,brands,summarize} from './data.mjs';
 import {generate,generateBlue,outputFiles,publishFiles} from './render.mjs';
 
 function example(length=365) {
@@ -17,6 +17,14 @@ test('Use exactly 364 dates, including the latest date and leap day',()=>{
  const s=summarize(d);
  assert.equal(s.total,24);assert.equal(s.active,3);assert.equal(s.peak,11);
  assert.equal(s.weeks[0].count,8);assert.equal(s.weeks.at(-1).count,5);assert.equal(s.weeks.length,52);
+});
+test('A GitHub calendar with 53 weeks still displays only the latest 52',()=>{
+ const d=example(371);
+ d.days[6].count=3;d.days[7].count=5;d.days.at(-1).count=7;d.total=15;
+ const s=summarize(d);
+ assert.equal(s.start,d.days[7].date);assert.equal(s.end,d.days.at(-1).date);
+ assert.equal(s.total,12);assert.equal(s.weeks.length,52);
+ assert.throws(()=>summarize(example(374)));
 });
 test('Reject partial, duplicate or invalid input',()=>{
  for(const bad of [d=>d.days.pop(),d=>d.days[1].date=d.days[0].date,d=>d.days[10].count='2',d=>d.total=1,d=>d.projects[0].repoId=2,d=>d.projects.pop(),d=>d.projects[0].version=43,d=>d.projects[0].language=false]){
@@ -303,7 +311,7 @@ test('One tiny repository appears only after the first commit and receives a fal
  const thumb=generate({...example(),...fresh})[prefix+'project-1-light.svg'];
  assert.match(thumb,/>T<\/text>/);assert(!thumb.includes('data:image/jpeg'));
 });
-test('The scheduled token path combines GraphQL days and public REST metadata and fails closed on partial data',async t=>{
+test('The activity profile combines GraphQL days and public REST metadata and fails closed on partial data',async t=>{
  const end=new Date().toISOString().slice(0,10);
  const days=Array.from({length:366},(_,i)=>({date:new Date(Date.parse(end)+(i-365)*86400000).toISOString().slice(0,10),contributionCount:i===365?8:0}));
  const response={data:{user:{contributionsCollection:{contributionCalendar:{totalContributions:8,weeks:[{contributionDays:days}]}}}}};
@@ -327,6 +335,21 @@ test('The scheduled token path combines GraphQL days and public REST metadata an
  await assert.rejects(collect('mock'),/Calendar gap/);
 });
 
+test('Blue refreshes without a calendar request and still rejects incomplete project data',async t=>{
+ const publicData=live([self,repo(42,'avanza-mcp')],{draft:false,prerelease:false,tag_name:'v1.0'});
+ t.mock.method(globalThis,'fetch',async (url,options)=>{
+   const {origin,pathname}=new URL(url);
+   assert.equal(origin,'https://api.github.com');
+   assert.equal(options.method,'GET');
+   assert.equal(options.headers.Authorization,'Bearer mock');
+   assert.match(pathname,/^\/(users|repos)\/HampusSE\//);
+   return Response.json(await publicData(pathname,404));
+ });
+ const projects=await collectProjects('mock');
+ const files=generateBlue(projects);
+ for(const name of ['README.md','README.en.md'])assert.match(files[name],/Avanza MCP/);
+ assert.throws(()=>generateBlue({...projects,found:3}),/Public repository count mismatch/);
+});
 test('Blue profile links to the three demos and repositories in both languages',()=>{
  const data=example();
  data.projects[0].description='50 3D-modeller från Göteborg';
