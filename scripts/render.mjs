@@ -1,4 +1,4 @@
-import {blueProfile} from './blue.mjs';
+import {blueProfile,terminalReplay} from './blue.mjs';
 import {existsSync,readFileSync,readdirSync,writeFileSync,mkdirSync,renameSync,rmSync,mkdtempSync} from 'node:fs';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {join,resolve} from 'node:path';
@@ -21,8 +21,10 @@ function svg(w,h,title,contents,bp){
 }
 function card(item,dark){
  const c=ink(dark),{label,caption,logo:id,stamp,language,copy,short}=item;
- const file=id&&id!=='avanza-mcp'&&readFileSync(new URL('icons/'+id+'.jpg',import.meta.url)).toString('base64');
  const thumbnail=(x,y,w,h)=>{
+   if(id==='seeberg-terminal-desktop'){
+     return `<svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="0 0 274 148">${terminalReplay(false)}</svg>`;
+   }
    if(id==='avanza-mcp'){
      // The example account from avanza-mcp/docs/portfolio.sv.svg.
      const bar=(top,label,share)=>txt(18,top,label,15,'#f3f7fc',550)+
@@ -32,11 +34,12 @@ function card(item,dark){
        txt(18,24,'Fjällverk B · Demokonto',14,'#b9c9dd',600)+
        bar(57,'Bara aktier',34.7)+bar(105,'Med kassan',27.1)+'</g>';
    }
-   if(!file){
+   if(!id){
      const x0=x+w*.5,y0=y+h*.5;
      return '<g fill="none" stroke="'+c.line+'" stroke-width="1.25">'+[.44,.38,.32].map(s=>'<path transform="translate('+x0+' '+y0+') scale('+s*h+')" d="M0 -1L1 -.5v1L0 1l-1-.5v-1ZM-1-.5L0 0l1-.5M0 0v1" stroke-width=".023"/>').join('')+'</g>'+txt(x0,y0+h*.19,esc(label.slice(0,1).toUpperCase()),h*.51,c.fg,700,centered);
    }
-   return '<image x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" preserveAspectRatio="'+(id==='hampusse-client'?'xMidYMax slice':'xMidYMid meet')+'"  xlink:href="data:image/jpeg;base64,'+file+'"/>';
+   const file=readFileSync(new URL('icons/'+id+'.jpg',import.meta.url)).toString('base64');
+   return '<image x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" preserveAspectRatio="xMidYMid meet"  xlink:href="data:image/jpeg;base64,'+file+'"/>';
  };
  const link=(x,y,k)=>'<path d="M0 14L14 0M1 0h13v13" transform="translate('+x+' '+y+') scale('+k+')" fill="none" stroke="'+c.accent+'" stroke-width="1.9"/>';
  const meta=esc(cut(language,15))+'   /   '+esc(cut(stamp,18));

@@ -16,12 +16,31 @@ function header(dark,en){
  const [ink,blue]=palette(dark);
  const face=image('png','assets/portrait-'+(dark?'dark':'light')+'.png',658,0,270,205,'meet');
  const skyline=readFileSync(new URL('./skyline.svg',import.meta.url),'utf8').trim();
- const tagline=en?'3D models, game tools and Avanza MCP.':'3D-modeller, spelverktyg och Avanza MCP.';
+ const tagline=en?'3D models, stock market tools and Avanza MCP.':'3D-modeller, börsverktyg och Avanza MCP.';
  return svg('Hampus Seeberg · '+tagline,308,
   face+text(22,39,'H A M P U S S E    /    '+(en?'SELECTED WORK':'UTVALDA PROJEKT'),16,blue,600,mono)+
   text(18,127,'Hampus',84,ink,700,'letter-spacing="-5"')+
   text(368,127,'Seeberg',85,blue,500,'font-family="Georgia,serif" font-style="italic" letter-spacing="-4"')+
   text(23,174,tagline,25,ink)+`<g color="${blue}">${skyline}</g>`);
+}
+
+// Simulated buys in seeberg-terminal-desktop/docs/handelskostnader.png.
+// The two replays first diverge at 09:37 on the 09:30–10:19 timeline.
+export function terminalReplay(en){
+ const blue='#a7ccff',mint='#64ebca',white='#eff6ff';
+ function row(y,label,buys,color){
+  const bars=Array.from({length:11},(_,i)=>
+   `<rect x="${17+i*22}" y="${y+8}" width="19" height="9" rx="2" fill="${i<buys?color:'#314057'}"/>`).join('');
+  return text(17,y,label,18,white,500)+text(256,y,buys+(en?' buys':' köp'),22,color,700,'text-anchor="end"')+bars;
+ }
+ return `<rect width="274" height="148" rx="9" fill="#101a2a"/>
+  <path d="M18 13v16l13-8Z" fill="${blue}"/>
+  <path d="M107 21h147" stroke="#41536d" stroke-width="4" stroke-linecap="round"/>
+  <path d="M107 21h21" stroke="${blue}" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="128" cy="21" r="6" fill="${blue}"/>`+
+  text(41,28,'09:37',19,blue,600,'font-family="Consolas,monospace"')+
+  row(66,en?'With commission':'Med courtage',5,blue)+
+  row(115,en?'No commission':'Utan courtage',11,mint);
 }
 
 // Same fictional holding, two denominators from avanza-mcp/examples/portfolio.ts.
@@ -48,8 +67,9 @@ function info(p,en){
  switch(p.id){
   case 'goteborgspaketet':return {label,repo,tech:'BLENDER',sub:(count?count+' ':'')+(en?'models for Blender and game engines':'modeller för Blender och spelmotorer'),
     cta:en?'Browse models':'Se alla modeller',href:base+'/blob/main/Galleri/README.md'};
-  case 'hampusse-client':return {label,repo,tech:'GOTA.IO',sub:en?'Custom HUD and shared radar for Gota.io':'Anpassningsbar HUD och delad radar i Gota.io',
-    cta:en?'Watch a simulated match':'Se en simulerad match',href:base+'/blob/main/docs/hud.gif'};
+  case 'seeberg-terminal-desktop':return {label,repo,tech:'WINDOWS',sub:en?'Replay a trading day with and without commission':'Spela upp en börsdag med och utan courtage',
+    cta:en?'Compare the trades':'Jämför affärerna',href:repo+(en?'#would-i-have-made-the-same-trades-without-commission':'#hade-jag-gjort-samma-affärer-utan-courtage'),
+    alt:en?'The simulation made 5 buys with commission and 11 without.':'I simuleringen blev det 5 köp med courtage och 11 utan.'};
   case 'avanza-mcp':return {label,repo,tech:'TYPESCRIPT',sub:en?'Explore a portfolio with fictional holdings':'Analysera en portfölj med fiktiva innehav',
     cta:en?'Try without BankID':'Prova utan BankID',href:repo+(en?'#try-it-without-an-account':'#prova-utan-konto'),
     alt:en?'Fjällverk B, 34.7% of stocks and 27.1% including cash.':'Fjällverk B, 34,7 % av aktierna och 27,1 % med kassan.'};
@@ -59,7 +79,8 @@ function info(p,en){
 
 function card(p,i,m,dark,en){
  const [ink,blue,line]=palette(dark);
- const visual=p.id==='avanza-mcp'?portfolioChart(en):image('jpeg','scripts/icons/'+p.id+'.jpg',0,0,274,148);
+ const visual=p.id==='avanza-mcp'?portfolioChart(en):
+   p.id==='seeberg-terminal-desktop'?terminalReplay(en):image('jpeg','scripts/icons/'+p.id+'.jpg',0,0,274,148);
  const index=String(i+1).padStart(2,'0')+'  /  '+m.tech;
  const wide=text(308,49,index,15,blue,600,mono)+text(306,91,m.label,35,ink,700,'letter-spacing="-1.3"')+
     text(307,126,m.sub,21,ink)+text(307,158,m.cta,18,blue,600);

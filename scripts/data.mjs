@@ -3,7 +3,7 @@ import {setTimeout as delay} from 'node:timers/promises';
 const OWNER='HampusSE';
 export const brands=[
  {id:'goteborgspaketet',label:'Göteborgspaketet',tool:'Blender',short:'Göteborg i 3D',copy:['Göteborg i 3D, från treans spårvagn till','Feskekôrka och Palmhuset.']},
- {id:'hampusse-client',label:'HampusSE Client',short:'Delad radar i Gota.io',copy:['Flyttbar minikarta och delad radar mellan','två spelfönster i Gota.io.']},
+ {id:'seeberg-terminal-desktop',label:'Seeberg Terminal',tool:'Windows',short:'Spela upp en börsdag',copy:['Spela upp samma börsdag med och utan','courtage och jämför affärerna.']},
  {id:'avanza-mcp',label:'Avanza MCP',short:'Prova med ett demokonto',copy:['Låt din AI-assistent hämta kurser och räkna på','dina innehav. Prova med ett demokonto.']}
 ];
 const b='https://api.github.com';

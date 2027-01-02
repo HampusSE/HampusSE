@@ -276,8 +276,8 @@ test('Adding, archiving, hiding or making a project private updates both links a
  }
 });
 test('The profile keeps the selected order and never fills vacancies with unrelated repos',async()=>{
- const ids=['goteborgspaketet','hampusse-client','avanza-mcp'];
- const items=[self,...ids.map((id,i)=>repo(100+i,id)),repo(200,'esplay-scout'),repo(201,'esplay-faceit-overhaul'),repo(202,'new')];
+ const ids=['goteborgspaketet','seeberg-terminal-desktop','avanza-mcp'];
+ const items=[self,...ids.map((id,i)=>repo(100+i,id)),repo(200,'esplay-scout'),repo(201,'esplay-faceit-overhaul'),repo(202,'new'),repo(203,'hampusse-client')];
  for(const hidden of [false,true]){
    const data=await discover(live(items.map(r=>hidden&&r.id===101?{...r,private:true,visibility:'private'}:r)),brands);
    const expected=hidden?[ids[0],ids[2]]:ids;
@@ -286,6 +286,11 @@ test('The profile keeps the selected order and never fills vacancies with unrela
    const md=generate({...example(),...data})['README.md'];
    assert.deepEqual([...md.matchAll(/href="https:\/\/github.com\/HampusSE\/([^"]+)"/g)].map(m=>m[1]),expected);
    assert.doesNotMatch(md,/Fler projekt|Scout|Overtime/);
+   const blue=generateBlue(data);
+   for(const name of ['README.md','README.en.md']){
+    assert.equal(blue[name].includes('Seeberg Terminal'),!hidden);
+    assert.doesNotMatch(blue[name],/hampusse-client|HampusSE Client|hud\.gif/);
+   }
  }
 });
 test('Read the Göteborg count from the public description without leaving a stale number',()=>{
@@ -358,7 +363,11 @@ test('Blue profile links to the three demos and repositories in both languages',
  for(const en of [false,true]){
   const md=files[en?'README.en.md':'README.md'];
   assert(md.includes(en?'[Svenska](README.md)':'[English](README.en.md)'));
-  assert(md.includes('Galleri/README.md')&&md.includes('docs/hud.gif'));
+  assert(md.includes('Galleri/README.md'));
+  const terminal='https://github.com/HampusSE/seeberg-terminal-desktop'+(en?'/blob/main/README.en.md':'');
+  const comparison=en?'#would-i-have-made-the-same-trades-without-commission':'#hade-jag-gjort-samma-affärer-utan-courtage';
+  assert(md.includes('[Seeberg Terminal]('+terminal+')'));
+  assert(md.includes('href="'+terminal+comparison+'"'));
   assert(md.includes(en?'#try-it-without-an-account':'#prova-utan-konto'));
   assert(md.includes(en?'50 models':'50 modeller'));
   assert.doesNotMatch(md,/Scout|Overtime|esplay|weeks-|private|\.local\b/i);
@@ -371,6 +380,13 @@ test('Blue profile links to the three demos and repositories in both languages',
    assert(outputs[name].includes('class="small"')||name.includes('skyline'));
   }
   for(const theme of ['dark','light']){
+   const lang=en?'en':'sv';
+   const header=files[prefix+'skyline-'+lang+'-'+theme+'.svg'];
+   assert.doesNotMatch(header,/spelverktyg|game tools/i);
+   const replay=files[prefix+'project-2-'+lang+'-'+theme+'.svg'];
+   assert.match(replay,/Seeberg Terminal/);
+   assert(replay.includes(en?'5 buys':'5 köp')&&replay.includes(en?'11 buys':'11 köp'));
+   assert(replay.includes(en?'Compare the trades':'Jämför affärerna'));
    const chart=files[prefix+'project-3-'+(en?'en':'sv')+'-'+theme+'.svg'];
    for(const base of [86024,110024]){
     const label=(100*29820/base).toFixed(1).replace('.',en?'.':',')+(en?'%':' %');
@@ -395,7 +411,7 @@ test('Refreshing Blue preserves surrounding text, ignores activity churn and rem
   for(const file of ['README.md','README.en.md']){
    assert.match(next[file],/^Before\n/);assert.match(next[file],/\nAfter\n$/);
    assert(!next[file].includes('goteborgspaketet'));
-   assert(next[file].includes('HampusSE Client'));
+   assert(next[file].includes('Seeberg Terminal'));
   }
  }finally{rmSync(dir,{recursive:true,force:true})}
 });
